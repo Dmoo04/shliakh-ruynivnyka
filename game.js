@@ -117,9 +117,18 @@ function render() {
 
     btn.classList.toggle("selected", index === state.regionIndex);
     btn.classList.toggle("locked", locked);
+
+    const labels = [
+      "🏰 Темне місто",
+      "🌲 Проклятий ліс",
+      "⛰️ Забуті печери",
+      "💀 Замок смерті",
+      "🔥 Прокляті землі"
+    ];
+
     btn.textContent =
       (locked ? "🔒 " : "") +
-      ["🏰 Темне місто","🌲 Проклятий ліс","⛰️ Забуті печери","💀 Замок смерті","🔥 Прокляті землі"][index] +
+      labels[index] +
       " · Рівень " + regions[index].level;
   });
 
@@ -142,9 +151,11 @@ function render() {
   }
 
   const safe = !enemy;
+
   $("attack").disabled = safe || state.enemy <= 0 || state.hp <= 0;
   $("special").disabled = safe || state.enemy <= 0 || state.hp <= 0;
-  $("potion").disabled = state.potions <= 0 || state.hp <= 0 || state.hp >= 100;
+  $("potion").disabled =
+    state.potions <= 0 || state.hp <= 0 || state.hp >= 100;
   $("nextEnemy").disabled = safe || state.enemy > 0;
   $("rest").disabled = state.hp >= 100 && state.energy >= 100;
 
@@ -251,7 +262,10 @@ function enterRegion(index) {
   state.enemy = region.enemies.length ? region.enemies[0].hp : 0;
 
   render();
-  msg("Ти прибув до локації: " + region.name);
+
+  msg(region.enemies.length
+    ? "Ти прибув до локації: " + region.name
+    : "Ти прибув до безпечного Темного міста!");
 }
 
 function nextEnemy() {
@@ -278,6 +292,7 @@ function nextEnemy() {
 
 function resetGame() {
   if (!confirm("Точно створити нового героя? Старий прогрес буде втрачено.")) return;
+
   localStorage.removeItem("shliakh-save");
   location.reload();
 }
@@ -306,7 +321,10 @@ $("begin").onclick = () => {
   $("game").classList.remove("hidden");
 
   render();
-  msg("Пригода почалася! На тебе чекає " + currentEnemy().name + ".");
+
+  msg(currentEnemy()
+    ? "Пригода почалася! На тебе чекає " + currentEnemy().name + "."
+    : "Ти в безпечному Темному місті. Обери регіон для пригод!");
 };
 
 $("attack").onclick = () => playerAttack(false);
@@ -327,15 +345,20 @@ if (oldSave) {
   }
 }
 
-if (!regions[state.regionIndex]) state.regionIndex = 1;
+if (!regions[state.regionIndex]) {
+  state.regionIndex = 1;
+}
 
 const savedEnemy = currentEnemy();
 
-if (savedEnemy && (!Number.isFinite(state.enemy) || state.enemy > savedEnemy.hp)) {
+if (savedEnemy &&
+    (!Number.isFinite(state.enemy) || state.enemy > savedEnemy.hp)) {
   state.enemy = savedEnemy.hp;
 }
 
-if (!savedEnemy) state.enemy = 0;
+if (!savedEnemy) {
+  state.enemy = 0;
+}
 
 document.querySelectorAll(".class").forEach(btn => {
   btn.classList.toggle("selected", btn.dataset.class === state.klass);
