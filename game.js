@@ -42,9 +42,12 @@ function render(){
   $("heroTitle").textContent=state.name;
   $("heroClass").textContent=classNames[state.klass]+" · Рівень "+state.level;
   $("level").textContent=state.level;
+
   $("hp").textContent=state.hp+" / 100";
   $("energy").textContent=state.energy+" / 100";
   $("xp").textContent=state.xp+" / 100 XP";
+
+  $("enemyName").textContent=enemy.name;
   $("enemyHp").textContent=state.enemy+" / "+enemy.hp+" HP";
 
   $("hpbar").style.width=state.hp+"%";
@@ -52,20 +55,14 @@ function render(){
   $("xpbar").style.width=state.xp+"%";
   $("enemybar").style.width=(state.enemy/enemy.hp*100)+"%";
 
-  const enemyName=$("enemyName");
-  if(enemyName) enemyName.textContent=enemy.name;
-
-  const gold=$("gold");
-  if(gold) gold.textContent=state.gold;
-
-  const potions=$("potions");
-  if(potions) potions.textContent=state.potions;
+  $("gold").textContent=state.gold;
+  $("potions").textContent=state.potions;
 
   save();
 }
 
-function msg(t){
-  $("message").textContent=t;
+function msg(text){
+  $("message").textContent=text;
 }
 
 document.querySelectorAll(".class").forEach(btn=>{
@@ -89,10 +86,11 @@ function enemyHit(){
   state.hp=Math.max(0,state.hp-damage);
 
   if(state.hp===0){
-    msg("Ти програв бій. Відпочинь і спробуй знову.");
+    msg("Ти програв бій. Відпочинь, щоб відновити сили.");
   }else{
     msg("Ворог завдав "+damage+" шкоди!");
   }
+
   render();
 }
 
@@ -103,14 +101,14 @@ function win(){
   state.gold+=enemy.gold;
   state.enemy=0;
 
-  msg("Перемога! +"+enemy.xp+" XP, +"+enemy.gold+" золота.");
+  msg("Перемога! Отримано "+enemy.xp+" XP та "+enemy.gold+" золота.");
 
   while(state.xp>=100){
     state.xp-=100;
     state.level++;
     state.hp=100;
     state.energy=100;
-    msg("Новий рівень! Тепер ти рівня "+state.level+".");
+    msg("Новий рівень! Тепер ти рівня "+state.level+"!");
   }
 
   render();
@@ -163,23 +161,27 @@ $("potion").onclick=()=>{
   if(state.enemy>0)enemyHit();
 };
 
-const nextEnemy=$("nextEnemy");
-if(nextEnemy){
-  nextEnemy.onclick=()=>{
-    if(state.enemy>0){
-      msg("Спочатку переможи поточного ворога!");
-      return;
-    }
+$("nextEnemy").onclick=()=>{
+  if(state.enemy>0){
+    msg("Спочатку переможи поточного ворога!");
+    return;
+  }
 
-    state.enemyIndex++;
-    state.enemy=currentEnemy().hp;
-    state.hp=100;
-    state.energy=Math.min(100,state.energy+20);
+  state.enemyIndex++;
+  state.enemy=currentEnemy().hp;
+  state.hp=100;
+  state.energy=Math.min(100,state.energy+20);
 
-    render();
-    msg("Новий противник: "+currentEnemy().name+"!");
-  };
-}
+  render();
+  msg("Новий противник: "+currentEnemy().name+"!");
+};
+
+$("rest").onclick=()=>{
+  state.hp=100;
+  state.energy=100;
+  render();
+  msg("Ти відпочив. Здоров'я та енергія відновлені!");
+};
 
 $("reset").onclick=()=>{
   localStorage.removeItem("shliakh-save");
@@ -187,6 +189,7 @@ $("reset").onclick=()=>{
 };
 
 const old=localStorage.getItem("shliakh-save");
+
 if(old){
   try{
     state={...state,...JSON.parse(old)};
