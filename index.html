@@ -1,155 +1,122 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111018">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#11111b">
   <title>Шлях Руйнівника</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="shell">
-
-  <header class="header">
-    <div class="sigil">⚔</div>
-    <p class="eyebrow">DARK FANTASY MMORPG</p>
-    <h1>ШЛЯХ<br><span>РУЙНІВНИКА</span></h1>
-    <p class="muted">Твоя легенда починається тут</p>
-  </header>
-
-  <section id="create" class="panel">
-    <h2>Створи персонажа</h2>
-
-    <label for="heroName">Ім'я героя</label>
-    <input id="heroName" maxlength="18"
-      placeholder="Наприклад, Тінь" value="Мандрівник">
-
-    <p class="muted">Обери свій клас:</p>
-
-    <div class="classes">
-      <button class="class selected" data-class="warrior">
-        <b>⚔️ Воїн</b>
-        <small>Сила та витривалість</small>
-      </button>
-
-      <button class="class" data-class="mage">
-        <b>🔮 Маг</b>
-        <small>Магія та заклинання</small>
-      </button>
-
-      <button class="class" data-class="assassin">
-        <b>🗡️ Вбивця</b>
-        <small>Швидкість і критичні удари</small>
-      </button>
-    </div>
-
-    <button id="begin" class="primary">Почати пригоду</button>
-  </section>
-
-  <section id="game" class="panel hidden">
-
-    <div class="hero-line">
+  <main class="container">
+    <header class="top">
       <div>
-        <p class="eyebrow">ТВІЙ ПЕРСОНАЖ</p>
-        <h2 id="heroTitle">Мандрівник</h2>
-        <p id="heroClass" class="muted">Воїн · Рівень 1</p>
+        <p class="eyebrow">DARK FANTASY MMORPG</p>
+        <h1>⚔️ Шлях Руйнівника</h1>
       </div>
-      <div class="level" id="level">1</div>
-    </div>
+      <span class="online">● Пригода</span>
+    </header>
 
-    <div class="resources">
-      <div>💰 Золото: <b id="gold">0</b></div>
-      <div>🧪 Зілля: <b id="potions">3</b></div>
-    </div>
-
-    <div class="stats">
-      <div>
-        <span>❤️ Здоров'я</span>
-        <b id="hp">100 / 100</b>
-        <div class="bar"><i id="hpbar"></i></div>
+    <section id="create" class="panel">
+      <h2>Створи свого героя</h2>
+      <label for="heroName">Ім'я персонажа</label>
+      <input id="heroName" maxlength="20" placeholder="Введи ім'я героя">
+      <h3>Обери клас</h3>
+      <div class="class-list">
+        <button class="class selected" data-class="warrior">⚔️ Воїн</button>
+        <button class="class" data-class="mage">🔮 Маг</button>
+        <button class="class" data-class="assassin">🗡️ Вбивця</button>
       </div>
+      <button id="begin" class="primary">Розпочати пригоду</button>
+    </section>
 
-      <div>
-        <span>⚡ Енергія</span>
-        <b id="energy">100 / 100</b>
-        <div class="bar gold"><i id="energybar"></i></div>
-      </div>
+    <section id="game" class="hidden">
+      <section class="panel hero-panel">
+        <div class="hero-heading">
+          <div>
+            <p class="eyebrow">ТВІЙ ПЕРСОНАЖ</p>
+            <h2 id="heroTitle">Мандрівник</h2>
+            <p id="heroClass">Воїн · Рівень 1</p>
+          </div>
+          <div class="level-badge">Рівень <strong id="level">1</strong></div>
+        </div>
 
-      <div>
-        <span>✨ Досвід</span>
-        <b id="xp">0 / 100 XP</b>
-        <div class="bar blue"><i id="xpbar"></i></div>
-      </div>
-    </div>
+        <div class="stat"><span>❤️ Здоров'я</span><strong id="hp">100 / 100</strong></div>
+        <div class="bar"><div id="hpbar" class="fill hp-fill"></div></div>
 
-    <div class="world-map">
-      <p class="eyebrow">МАНДРІВКА СВІТОМ</p>
-      <h2>🗺️ Карта світу</h2>
+        <div class="stat"><span>⚡ Енергія</span><strong id="energy">100 / 100</strong></div>
+        <div class="bar"><div id="energybar" class="fill energy-fill"></div></div>
 
-      <h3 id="worldName">🌲 Проклятий ліс</h3>
-      <p id="worldDescription" class="muted">
-        Темний ліс, у якому живуть прокляті створіння.
-      </p>
+        <div class="stat"><span>⭐ Досвід</span><strong id="xp">0 / 100 XP</strong></div>
+        <div class="bar"><div id="xpbar" class="fill xp-fill"></div></div>
 
-      <div class="region-list">
-        <button class="region" data-region="0">
-          🏰 Темне місто · Рівень 1
-        </button>
-        <button class="region selected" data-region="1">
-          🌲 Проклятий ліс · Рівень 1
-        </button>
-        <button class="region" data-region="2">
-          ⛰️ Забуті печери · Рівень 3
-        </button>
-        <button class="region" data-region="3">
-          💀 Замок смерті · Рівень 5
-        </button>
-        <button class="region" data-region="4">
-          🔥 Прокляті землі · Рівень 8
-        </button>
-      </div>
-    </div>
+        <div class="resource-row">
+          <span>🪙 Золото: <strong id="gold">0</strong></span>
+          <span>🧪 Зілля: <strong id="potions">2</strong></span>
+        </div>
 
-    <div class="enemy" id="enemyCard">
-      <p class="eyebrow" id="enemyLocation">ВОРОГ · ПРОКЛЯТИЙ ЛІС</p>
-      <div class="monster" id="monsterIcon">☠️</div>
-      <h3 id="enemyName">Лісовий упир</h3>
-      <p class="muted" id="enemyDescription">Небезпечне створіння.</p>
-      <b id="enemyHp">60 / 60 HP</b>
-      <div class="bar red"><i id="enemybar"></i></div>
-    </div>
+        <div class="combat-stats">
+          <div>⚔️ Атака <strong id="attackStat">0</strong></div>
+          <div>🛡️ Захист <strong id="defenseStat">0</strong></div>
+        </div>
+      </section>
 
-    <div class="actions">
-      <button id="attack" class="primary">⚔️ Атакувати</button>
-      <button id="special" class="secondary">🔥 Особлива навичка</button>
-      <button id="potion" class="secondary">🧪 Зілля здоров'я</button>
-    </div>
+      <section class="panel">
+        <h2>🎒 Спорядження</h2>
+        <div class="equipment">
+          <div class="equipment-slot">
+            <span>⚔️ Зброя</span>
+            <strong id="weaponName">Немає</strong>
+          </div>
+          <div class="equipment-slot">
+            <span>🛡️ Броня</span>
+            <strong id="armorName">Немає</strong>
+          </div>
+        </div>
+        <h3>Інвентар</h3>
+        <p class="muted">Натисни «Одягнути», щоб використати предмет.</p>
+        <div id="inventory" class="inventory">
+          <p class="muted">Поки що інвентар порожній.</p>
+        </div>
+      </section>
 
-    <p id="message" class="message">
-      Ти зустрів ворога. Обери дію!
-    </p>
+      <section class="panel">
+        <h2>🗺️ Світ</h2>
+        <p class="muted">Обирай регіон відповідно до свого рівня.</p>
+        <div id="regions" class="region-list">
+          <button class="region selected" data-region="0">🏰 Темне місто</button>
+          <button class="region" data-region="1">🌲 Проклятий ліс</button>
+          <button class="region" data-region="2">🕳️ Забуті печери</button>
+          <button class="region" data-region="3">🏯 Замок смерті</button>
+          <button class="region" data-region="4">🔥 Прокляті землі</button>
+        </div>
+        <p id="regionInfo" class="muted">Безпечне місце для відпочинку.</p>
+      </section>
 
-    <div class="world-actions">
-      <button id="nextEnemy" class="primary">
-        Наступний ворог ⚔️
-      </button>
-      <button id="rest" class="secondary">
-        Відпочити ❤️
-      </button>
-    </div>
+      <section class="panel enemy-panel">
+        <p class="eyebrow">ПОТОЧНА ЗАГРОЗА</p>
+        <h2 id="enemyName">Тут безпечно</h2>
+        <p id="enemyDescription" class="muted">У місті на тебе ніхто не нападе.</p>
+        <div id="enemyHealthArea" class="hidden">
+          <div class="stat"><span>❤️ Здоров'я ворога</span><strong id="enemyHp">0 / 0 HP</strong></div>
+          <div class="bar"><div id="enemybar" class="fill enemy-fill"></div></div>
+          <span id="enemyLevel" class="muted"></span>
+        </div>
 
-    <button id="reset" class="link">
-      Створити іншого героя
-    </button>
+        <div class="actions">
+          <button id="attack" class="primary">⚔️ Атакувати</button>
+          <button id="special" class="secondary">✨ Особлива навичка</button>
+          <button id="potion" class="secondary">🧪 Випити зілля</button>
+          <button id="nextEnemy" class="secondary">➡️ Наступний ворог</button>
+          <button id="rest" class="secondary">🛌 Відпочити</button>
+        </div>
+        <p id="message" class="message">Твоя пригода починається...</p>
+      </section>
 
-  </section>
-
-  <footer>
-    Шлях Руйнівника · Темрява чекає на тебе
-  </footer>
-
-</main>
-<script src="game.js"></script>
+      <button id="reset" class="reset-button">Почати гру спочатку</button>
+    </section>
+  </main>
+  <script src="game.js"></script>
 </body>
 </html>
