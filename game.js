@@ -1,4 +1,3 @@
-
 const $ = id => document.getElementById(id);
 
 const classNames = {
@@ -14,6 +13,117 @@ const rarityNames = {
   epic: "Епічний",
   legendary: "Легендарний",
   mythic: "Міфічний"
+};
+
+const statNames = {
+  strength: "Сила",
+  agility: "Спритність",
+  intelligence: "Інтелект",
+  vitality: "Витривалість"
+};
+
+const classStats = {
+  warrior: {
+    strength: 5,
+    agility: 3,
+    intelligence: 2,
+    vitality: 5
+  },
+  mage: {
+    strength: 2,
+    agility: 3,
+    intelligence: 6,
+    vitality: 4
+  },
+  assassin: {
+    strength: 3,
+    agility: 6,
+    intelligence: 3,
+    vitality: 3
+  }
+};
+
+const classSkills = {
+  warrior: [
+    {
+      id: "power_strike",
+      name: "Нищівний удар",
+      description: "Потужний фізичний удар.",
+      level: 1,
+      cost: 15,
+      multiplier: 1.8
+    },
+    {
+      id: "shield_bash",
+      name: "Удар щитом",
+      description: "Сильна атака з підвищеною силою.",
+      level: 3,
+      cost: 22,
+      multiplier: 2.2
+    },
+    {
+      id: "berserker",
+      name: "Лють берсерка",
+      description: "Надзвичайно потужний удар.",
+      level: 5,
+      cost: 30,
+      multiplier: 3
+    }
+  ],
+
+  mage: [
+    {
+      id: "fireball",
+      name: "Вогняна куля",
+      description: "Магічна атака вогнем.",
+      level: 1,
+      cost: 15,
+      multiplier: 2
+    },
+    {
+      id: "ice_spear",
+      name: "Крижаний спис",
+      description: "Потужна магічна атака.",
+      level: 3,
+      cost: 22,
+      multiplier: 2.5
+    },
+    {
+      id: "arcane_explosion",
+      name: "Арканний вибух",
+      description: "Величезна магічна шкода.",
+      level: 5,
+      cost: 30,
+      multiplier: 3.2
+    }
+  ],
+
+  assassin: [
+    {
+      id: "backstab",
+      name: "Удар у спину",
+      description: "Швидка атака з шансом критичного удару.",
+      level: 1,
+      cost: 15,
+      multiplier: 2
+    },
+    {
+      id: "shadow_cut",
+      name: "Тіньовий розріз",
+      description: "Смертельний удар із тіні.",
+      level: 3,
+      cost: 22,
+      multiplier: 2.5
+    },
+    {
+      id: "death_mark",
+      name: "Мітка смерті",
+      description: "Надзвичайно сильна атака.",
+      level: 5,
+      cost: 30,
+      multiplier: 3.2
+    }
+  ]
 };
 
 const regions = [
@@ -96,10 +206,85 @@ const defaultState = {
   inventory: [],
   weapon: null,
   armor: null,
-  started: false
+  started: false,
+
+  stats: {
+    strength: 5,
+    agility: 3,
+    intelligence: 2,
+    vitality: 5
+  },
+
+  statPoints: 0,
+  skillPoints: 0,
+  skills: {}
 };
 
 let state = { ...defaultState };
+
+function maxHp() {
+  return 100 + state.stats.vitality * 10 +
+    (state.level - 1) * 5;
+}
+
+function maxEnergy() {
+  return 100;
+}
+
+function normalizeProgression() {
+  if (!classStats[state.klass]) {
+    state.klass = "warrior";
+  }
+
+  if (!state.stats || typeof state.stats !== "object") {
+    state.stats = { ...classStats[state.klass] };
+  } else {
+    state.stats = {
+      ...classStats[state.klass],
+      ...state.stats
+    };
+  }
+
+  Object.keys(statNames).forEach(key => {
+    const value = Number(state.stats[key]);
+
+    state.stats[key] = Number.isFinite(value)
+      ? Math.max(0, Math.floor(value))
+      : classStats[state.klass][key];
+  });
+
+  state.statPoints = Math.max(0, Number(state.statPoints) || 0);
+  state.skillPoints = Math.max(0, Number(state.skillPoints) || 0);
+
+  if (!state.skills || typeof state.skills !== "object") {
+    state.skills = {};
+  }
+
+  Object.keys(state.skills).forEach(id => {
+    state.skills[id] = Math.max(
+      0,
+      Math.min(5, Math.floor(Number(state.skills[id]) || 0))
+    );
+  });
+
+  unlockSkills();
+
+  state.hp = Math.max(0, Math.min(maxHp(), Number(state.hp) || 0));
+  state.energy = Math.max(
+    0,
+    Math.min(maxEnergy(), Number(state.energy) || 0)
+  );
+}
+
+function unlockSkills() {
+  const skills = classSkills[state.klass] || [];
+
+  skills.forEach(skill => {
+    if (state.level >= skill.level && !state.skills[skill.id]) {
+      state.skills[skill.id] = 1;
+    }
+  });
+}
 
 function loadGame() {
   const saved = localStorage.getItem("shliakh-save");
@@ -110,7 +295,9 @@ function loadGame() {
     const data = JSON.parse(saved);
     state = { ...defaultState, ...data };
 
-    if (!Array.isArray(state.inventory)) state.inventory = [];
+    if (!Array.isArray(state.inventory)) {
+      state.inventory = [];
+    }
 
     if (
       !Number.isInteger(state.regionIndex) ||
@@ -135,8 +322,14 @@ function loadGame() {
     }
 
     if (state.enemyHp < 0) state.enemyHp = 0;
+
+    normalizeProgression();
   } catch (error) {
-    state = { ...defaultState };
+    state = {
+      ...defaultState,
+      stats: { ...defaultState.stats },
+      skills: {}
+    };
   }
 }
 
@@ -168,16 +361,427 @@ function classAttack() {
 }
 
 function totalAttack() {
-  return classAttack() + equippedAttack() + state.level * 2;
+  let attack = classAttack() +
+    state.level * 2 +
+    equippedAttack() +
+    state.stats.strength * 1.5;
+
+  if (state.klass === "assassin") {
+    attack += state.stats.agility * 0.5;
+  }
+
+  return Math.floor(attack);
+}
+
+function totalMagicAttack() {
+  return Math.floor(
+    classAttack() +
+    state.level * 2 +
+    equippedAttack() +
+    state.stats.intelligence * 2
+  );
 }
 
 function totalDefense() {
-  return equippedDefense();
+  return equippedDefense() +
+    Math.floor(state.stats.vitality * 0.5);
+}
+
+function criticalChance() {
+  return Math.min(
+    50,
+    5 + state.stats.agility
+  );
+}
+
+function dodgeChance() {
+  return Math.min(
+    35,
+    2 + state.stats.agility * 0.7
+  );
 }
 
 function msg(text) {
   $("message").textContent = text;
 }
+
+/* НОВА ПАНЕЛЬ ПЕРСОНАЖА */
+
+function createDevelopmentPanel() {
+  if ($("characterDevelopment")) return;
+
+  const panel = document.createElement("section");
+
+  panel.id = "characterDevelopment";
+  panel.innerHTML = `
+    <div class="development-card">
+      <h2>⚔️ Розвиток персонажа</h2>
+
+      <div class="development-summary">
+        <div>
+          <span>Очки характеристик</span>
+          <strong id="statPoints">0</strong>
+        </div>
+        <div>
+          <span>Очки навичок</span>
+          <strong id="skillPoints">0</strong>
+        </div>
+      </div>
+
+      <h3>Характеристики</h3>
+      <div id="statsList"></div>
+
+      <h3>Бойові показники</h3>
+      <div id="combatDetails"></div>
+
+      <h3>Навички класу</h3>
+      <div id="skillsList"></div>
+    </div>
+  `;
+
+  $("heroTitle").insertAdjacentElement("afterend", panel);
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #characterDevelopment {
+      margin: 18px 0;
+    }
+
+    .development-card {
+      background: rgba(20, 18, 30, 0.95);
+      border: 1px solid #55436e;
+      border-radius: 14px;
+      padding: 15px;
+      color: #eee;
+    }
+
+    .development-card h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    .development-card h3 {
+      margin: 18px 0 10px;
+      color: #d7b5ff;
+      font-size: 16px;
+    }
+
+    .development-summary {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .development-summary div {
+      flex: 1;
+      min-width: 120px;
+      background: #30263e;
+      padding: 10px;
+      border-radius: 9px;
+    }
+
+    .development-summary span {
+      display: block;
+      font-size: 12px;
+      color: #c1b6ce;
+    }
+
+    .development-summary strong {
+      display: block;
+      font-size: 21px;
+      margin-top: 5px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #292431;
+      padding: 9px;
+      margin: 6px 0;
+      border-radius: 8px;
+    }
+
+    .stat-row strong {
+      color: #f1d29a;
+    }
+
+    .stat-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .stat-actions button,
+    .skill-card button {
+      background: #65438d;
+      color: white;
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-weight: bold;
+    }
+
+    .stat-actions button:disabled,
+    .skill-card button:disabled {
+      opacity: 0.4;
+    }
+
+    .combat-detail {
+      padding: 7px 9px;
+      background: #292431;
+      border-radius: 7px;
+      margin: 5px 0;
+      color: #e4d9ed;
+    }
+
+    .skill-card {
+      background: #292431;
+      border: 1px solid #51405f;
+      border-radius: 9px;
+      padding: 11px;
+      margin: 8px 0;
+    }
+
+    .skill-card.locked {
+      opacity: 0.55;
+    }
+
+    .skill-card strong {
+      color: #e6c6ff;
+    }
+
+    .skill-card p {
+      font-size: 13px;
+      margin: 7px 0;
+      color: #c8c0d0;
+    }
+
+    .skill-card small {
+      display: block;
+      margin: 5px 0 9px;
+      color: #e4bd7d;
+    }
+
+    .skill-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .skill-actions button {
+      flex: 1;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  panel.addEventListener("click", event => {
+    const statButton = event.target.closest("[data-stat]");
+    const upgradeButton = event.target.closest("[data-upgrade]");
+    const skillButton = event.target.closest("[data-skill]");
+
+    if (statButton) {
+      increaseStat(statButton.dataset.stat);
+    }
+
+    if (upgradeButton) {
+      upgradeSkill(upgradeButton.dataset.upgrade);
+    }
+
+    if (skillButton) {
+      useClassSkill(skillButton.dataset.skill);
+    }
+  });
+}
+
+function renderDevelopmentPanel() {
+  createDevelopmentPanel();
+
+  $("statPoints").textContent = state.statPoints;
+  $("skillPoints").textContent = state.skillPoints;
+
+  $("statsList").innerHTML = Object.keys(statNames).map(key => `
+    <div class="stat-row">
+      <div>
+        ${statNames[key]}
+        <strong>${state.stats[key]}</strong>
+      </div>
+      <div class="stat-actions">
+        <button
+          data-stat="${key}"
+          ${state.statPoints <= 0 ? "disabled" : ""}
+        >+1</button>
+      </div>
+    </div>
+  `).join("");
+
+  $("combatDetails").innerHTML = `
+    <div class="combat-detail">⚔️ Фізична атака: ${totalAttack()}</div>
+    <div class="combat-detail">✨ Магічна атака: ${totalMagicAttack()}</div>
+    <div class="combat-detail">🛡️ Захист: ${totalDefense()}</div>
+    <div class="combat-detail">❤️ Максимальне здоров'я: ${maxHp()}</div>
+    <div class="combat-detail">💥 Критичний шанс: ${criticalChance()}%</div>
+    <div class="combat-detail">💨 Шанс ухилення: ${dodgeChance().toFixed(1)}%</div>
+  `;
+
+  const skills = classSkills[state.klass];
+
+  $("skillsList").innerHTML = skills.map(skill => {
+    const unlocked = state.level >= skill.level;
+    const rank = state.skills[skill.id] || 0;
+    const canUpgrade = unlocked && rank < 5 && state.skillPoints > 0;
+    const canUse = unlocked &&
+      state.hp > 0 &&
+      state.enemyHp > 0 &&
+      currentEnemy() &&
+      state.energy >= skill.cost;
+
+    return `
+      <div class="skill-card ${unlocked ? "" : "locked"}">
+        <strong>${skill.name}</strong>
+
+        <p>${skill.description}</p>
+
+        <small>
+          ${unlocked
+            ? "Ранг: " + rank + "/5"
+            : "Відкриється на " + skill.level + " рівні"}
+          · Енергія: ${skill.cost}
+        </small>
+
+        <div class="skill-actions">
+          <button
+            data-skill="${skill.id}"
+            ${canUse ? "" : "disabled"}
+          >
+            Використати
+          </button>
+
+          <button
+            data-upgrade="${skill.id}"
+            ${canUpgrade ? "" : "disabled"}
+          >
+            Покращити
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* РОЗВИТОК ХАРАКТЕРИСТИК */
+
+function increaseStat(stat) {
+  if (!Object.prototype.hasOwnProperty.call(statNames, stat)) return;
+
+  if (state.statPoints <= 0) {
+    msg("У тебе немає вільних очок характеристик!");
+    return;
+  }
+
+  const oldMaxHp = maxHp();
+
+  state.stats[stat]++;
+  state.statPoints--;
+
+  const newMaxHp = maxHp();
+
+  if (stat === "vitality") {
+    state.hp = Math.min(
+      newMaxHp,
+      state.hp + (newMaxHp - oldMaxHp)
+    );
+  }
+
+  msg("Характеристику «" + statNames[stat] + "» покращено!");
+  render();
+}
+
+function upgradeSkill(id) {
+  const skill = classSkills[state.klass].find(item => item.id === id);
+
+  if (!skill || state.level < skill.level) return;
+
+  const rank = state.skills[id] || 0;
+
+  if (rank >= 5) {
+    msg("Ця навичка вже має максимальний ранг!");
+    return;
+  }
+
+  if (state.skillPoints <= 0) {
+    msg("У тебе немає очок навичок!");
+    return;
+  }
+
+  state.skills[id] = rank + 1;
+  state.skillPoints--;
+
+  msg("Навичку «" + skill.name + "» покращено до рангу " +
+    state.skills[id] + "!");
+
+  render();
+}
+
+function useClassSkill(id) {
+  const skill = classSkills[state.klass].find(item => item.id === id);
+
+  if (!skill || state.level < skill.level) return;
+
+  const rank = state.skills[id] || 0;
+  const enemy = currentEnemy();
+
+  if (!enemy || state.hp <= 0 || state.enemyHp <= 0) return;
+
+  if (state.energy < skill.cost) {
+    msg("Недостатньо енергії для цієї навички!");
+    return;
+  }
+
+  state.energy -= skill.cost;
+
+  const baseAttack = state.klass === "mage"
+    ? totalMagicAttack()
+    : totalAttack();
+
+  const multiplier = skill.multiplier + (rank - 1) * 0.25;
+
+  let damage = Math.floor(baseAttack * multiplier);
+
+  let extraMessage = "";
+
+  if (
+    state.klass === "assassin" &&
+    Math.random() < 0.35
+  ) {
+    damage = Math.floor(damage * 1.5);
+    extraMessage = " Критичний удар!";
+  }
+
+  if (state.klass === "warrior") {
+    damage += state.stats.strength;
+  }
+
+  state.enemyHp = Math.max(0, state.enemyHp - damage);
+
+  if (state.enemyHp <= 0) {
+    win();
+    return;
+  }
+
+  msg(
+    "Навичка «" + skill.name + "» завдала " +
+    damage + " шкоди!" + extraMessage
+  );
+
+  render();
+  enemyHit();
+}
+
+/* ІНВЕНТАР */
 
 function renderInventory() {
   $("weaponName").textContent = state.weapon
@@ -196,6 +800,7 @@ function renderInventory() {
 
   $("inventory").innerHTML = state.inventory.map(item => {
     const isWeapon = item.type === "weapon";
+
     const bonus = isWeapon
       ? `⚔️ +${item.attack} до атаки`
       : `🛡️ +${item.defense} до захисту`;
@@ -226,99 +831,6 @@ function renderInventory() {
   });
 }
 
-function renderRegions() {
-  document.querySelectorAll(".region").forEach(button => {
-    const index = Number(button.dataset.region);
-    const region = regions[index];
-    const locked = state.level < region.level;
-
-    button.classList.toggle("selected", index === state.regionIndex);
-    button.disabled = locked;
-
-    const originalNames = [
-      "🏰 Темне місто",
-      "🌲 Проклятий ліс",
-      "🕳️ Забуті печери",
-      "🏯 Замок смерті",
-      "🔥 Прокляті землі"
-    ];
-
-    button.textContent = locked
-      ? `${originalNames[index]} 🔒 Рівень ${region.level}`
-      : originalNames[index];
-  });
-}
-
-function render() {
-  $("heroTitle").textContent = state.name;
-  $("heroClass").textContent =
-    classNames[state.klass] + " · Рівень " + state.level;
-
-  $("level").textContent = state.level;
-  $("hp").textContent = state.hp + " / 100";
-  $("energy").textContent = state.energy + " / 100";
-  $("xp").textContent = state.xp + " / 100 XP";
-  $("gold").textContent = state.gold;
-  $("potions").textContent = state.potions;
-
-  $("hpbar").style.width = state.hp + "%";
-  $("energybar").style.width = state.energy + "%";
-  $("xpbar").style.width = state.xp + "%";
-
-  $("attackStat").textContent = totalAttack();
-  $("defenseStat").textContent = totalDefense();
-
-  const region = currentRegion();
-  const enemy = currentEnemy();
-
-  $("regionInfo").textContent =
-    region.description + " Відкривається з рівня " + region.level + ".";
-
-  if (!enemy) {
-    $("enemyName").textContent = "Темне місто";
-    $("enemyDescription").textContent =
-      "Тут ти можеш відпочити та підготуватися до битви.";
-    $("enemyHealthArea").classList.add("hidden");
-  } else {
-    $("enemyName").textContent = enemy.boss
-      ? "👑 " + enemy.name
-      : enemy.name;
-
-    $("enemyDescription").textContent = enemy.boss
-      ? "БОС РЕГІОНУ — небезпечний противник!"
-      : "Небезпечний противник. Будь обережний!";
-
-    $("enemyHealthArea").classList.remove("hidden");
-
-    if (state.enemyHp <= 0) {
-      $("enemyHp").textContent = "0 / " + enemy.hp + " HP";
-      $("enemybar").style.width = "0%";
-    } else {
-      $("enemyHp").textContent =
-        state.enemyHp + " / " + enemy.hp + " HP";
-
-      $("enemybar").style.width =
-        (state.enemyHp / enemy.hp * 100) + "%";
-    }
-
-    $("enemyLevel").textContent =
-      enemy.boss ? "👑 Бос регіону" : "Монстр регіону";
-  }
-
-  $("attack").disabled = !enemy || state.hp <= 0 || state.enemyHp <= 0;
-  $("special").disabled = !enemy || state.hp <= 0 ||
-    state.enemyHp <= 0 || state.energy < 20;
-  $("potion").disabled = state.hp <= 0 ||
-    state.potions <= 0 || state.hp >= 100;
-  $("nextEnemy").disabled = !enemy || state.hp <= 0 ||
-    state.enemyHp > 0;
-  $("rest").disabled = state.hp >= 100 && state.energy >= 100;
-
-  renderInventory();
-  renderRegions();
-  save();
-}
-
 function equipItem(id) {
   const index = state.inventory.findIndex(
     item => String(item.id) === String(id)
@@ -339,6 +851,8 @@ function equipItem(id) {
   msg("Ти одягнув предмет: " + item.name + "!");
   render();
 }
+
+/* ПРЕДМЕТИ */
 
 function randomItem() {
   const chance = Math.random();
@@ -366,11 +880,19 @@ function randomItem() {
   };
 }
 
+/* БОЙОВА СИСТЕМА */
+
 function enemyHit() {
   if (state.hp <= 0) return;
 
   const enemy = currentEnemy();
   if (!enemy) return;
+
+  if (Math.random() * 100 < dodgeChance()) {
+    msg("Ти ухилився від атаки ворога!");
+    render();
+    return;
+  }
 
   const damage = Math.max(1, enemy.damage - totalDefense());
 
@@ -383,6 +905,21 @@ function enemyHit() {
   }
 
   render();
+}
+
+function levelUp() {
+  state.level++;
+
+  state.statPoints += 3;
+  state.skillPoints += 1;
+
+  state.hp = Math.min(maxHp(), state.hp + 10);
+  state.energy = Math.min(maxEnergy(), state.energy + 10);
+
+  unlockSkills();
+
+  return " Новий рівень: " + state.level +
+    "! +3 очки характеристик, +1 очко навичок.";
 }
 
 function win() {
@@ -398,8 +935,7 @@ function win() {
 
   while (state.xp >= 100) {
     state.xp -= 100;
-    state.level++;
-    message += " Новий рівень: " + state.level + "!";
+    message += levelUp();
   }
 
   const dropChance = enemy.boss ? 1 : 0.65;
@@ -428,11 +964,22 @@ function playerAttack(isSpecial) {
     return;
   }
 
-  let damage = totalAttack();
+  let damage = state.klass === "mage"
+    ? totalMagicAttack()
+    : totalAttack();
 
   if (isSpecial) {
     state.energy -= 20;
-    damage = Math.floor(damage * (state.klass === "mage" ? 2.5 : 2));
+    damage = Math.floor(
+      damage * (state.klass === "mage" ? 2.5 : 2)
+    );
+  }
+
+  let criticalMessage = "";
+
+  if (Math.random() * 100 < criticalChance()) {
+    damage = Math.floor(damage * 1.5);
+    criticalMessage = " Критичний удар!";
   }
 
   state.enemyHp = Math.max(0, state.enemyHp - damage);
@@ -442,21 +989,27 @@ function playerAttack(isSpecial) {
   } else {
     msg(
       "Ти завдав " + damage + " шкоди. " +
-      (isSpecial ? "Особлива навичка!" : "Удар!")
+      (isSpecial ? "Особлива атака!" : "Удар!") +
+      criticalMessage
     );
+
     render();
     enemyHit();
   }
 }
 
 function usePotion() {
-  if (state.potions <= 0 || state.hp >= 100 || state.hp <= 0) {
+  if (
+    state.potions <= 0 ||
+    state.hp >= maxHp() ||
+    state.hp <= 0
+  ) {
     msg("Зілля зараз не можна використати.");
     return;
   }
 
   state.potions--;
-  state.hp = Math.min(100, state.hp + 30);
+  state.hp = Math.min(maxHp(), state.hp + 30);
 
   msg("Зілля відновило 30 здоров'я!");
   render();
@@ -467,11 +1020,36 @@ function usePotion() {
 }
 
 function rest() {
-  state.hp = 100;
-  state.energy = 100;
+  state.hp = maxHp();
+  state.energy = maxEnergy();
 
   msg("Ти відпочив. Здоров'я та енергія повністю відновлені.");
   render();
+}
+
+/* РЕГІОНИ */
+
+function renderRegions() {
+  document.querySelectorAll(".region").forEach(button => {
+    const index = Number(button.dataset.region);
+    const region = regions[index];
+    const locked = state.level < region.level;
+
+    button.classList.toggle("selected", index === state.regionIndex);
+    button.disabled = locked;
+
+    const originalNames = [
+      "🏰 Темне місто",
+      "🌲 Проклятий ліс",
+      "🕳️ Забуті печери",
+      "🏯 Замок смерті",
+      "🔥 Прокляті землі"
+    ];
+
+    button.textContent = locked
+      ? `${originalNames[index]} 🔒 Рівень ${region.level}`
+      : originalNames[index];
+  });
 }
 
 function enterRegion(index) {
@@ -500,7 +1078,11 @@ function enterRegion(index) {
 function nextEnemy() {
   const region = currentRegion();
 
-  if (!region.enemies.length || state.enemyHp > 0 || state.hp <= 0) {
+  if (
+    !region.enemies.length ||
+    state.enemyHp > 0 ||
+    state.hp <= 0
+  ) {
     return;
   }
 
@@ -512,6 +1094,99 @@ function nextEnemy() {
   msg("На тебе чекає новий ворог: " + currentEnemy().name + "!");
   render();
 }
+
+/* ІНТЕРФЕЙС */
+
+function render() {
+  $("heroTitle").textContent = state.name;
+
+  $("heroClass").textContent =
+    classNames[state.klass] + " · Рівень " + state.level;
+
+  $("level").textContent = state.level;
+  $("hp").textContent = state.hp + " / " + maxHp();
+  $("energy").textContent = state.energy + " / " + maxEnergy();
+  $("xp").textContent = state.xp + " / 100 XP";
+  $("gold").textContent = state.gold;
+  $("potions").textContent = state.potions;
+
+  $("hpbar").style.width =
+    Math.min(100, state.hp / maxHp() * 100) + "%";
+
+  $("energybar").style.width =
+    state.energy / maxEnergy() * 100 + "%";
+
+  $("xpbar").style.width =
+    state.xp + "%";
+
+  $("attackStat").textContent = totalAttack();
+  $("defenseStat").textContent = totalDefense();
+
+  const region = currentRegion();
+  const enemy = currentEnemy();
+
+  $("regionInfo").textContent =
+    region.description + " Відкривається з рівня " + region.level + ".";
+
+  if (!enemy) {
+    $("enemyName").textContent = "Темне місто";
+
+    $("enemyDescription").textContent =
+      "Тут ти можеш відпочити та підготуватися до битви.";
+
+    $("enemyHealthArea").classList.add("hidden");
+  } else {
+    $("enemyName").textContent = enemy.boss
+      ? "👑 " + enemy.name
+      : enemy.name;
+
+    $("enemyDescription").textContent = enemy.boss
+      ? "БОС РЕГІОНУ — небезпечний противник!"
+      : "Небезпечний противник. Будь обережний!";
+
+    $("enemyHealthArea").classList.remove("hidden");
+
+    if (state.enemyHp <= 0) {
+      $("enemyHp").textContent = "0 / " + enemy.hp + " HP";
+      $("enemybar").style.width = "0%";
+    } else {
+      $("enemyHp").textContent =
+        state.enemyHp + " / " + enemy.hp + " HP";
+
+      $("enemybar").style.width =
+        (state.enemyHp / enemy.hp * 100) + "%";
+    }
+
+    $("enemyLevel").textContent =
+      enemy.boss ? "👑 Бос регіону" : "Монстр регіону";
+  }
+
+  $("attack").disabled =
+    !enemy || state.hp <= 0 || state.enemyHp <= 0;
+
+  $("special").disabled =
+    !enemy || state.hp <= 0 ||
+    state.enemyHp <= 0 || state.energy < 20;
+
+  $("potion").disabled =
+    state.hp <= 0 ||
+    state.potions <= 0 ||
+    state.hp >= maxHp();
+
+  $("nextEnemy").disabled =
+    !enemy || state.hp <= 0 || state.enemyHp > 0;
+
+  $("rest").disabled =
+    state.hp >= maxHp() && state.energy >= maxEnergy();
+
+  renderInventory();
+  renderRegions();
+  renderDevelopmentPanel();
+
+  save();
+}
+
+/* ПОЧАТОК ГРИ */
 
 function resetGame() {
   if (!confirm("Точно почати гру спочатку? Увесь прогрес буде втрачено.")) {
@@ -542,6 +1217,16 @@ document.querySelectorAll(".region").forEach(button => {
 $("begin").addEventListener("click", () => {
   state.name = $("heroName").value.trim() || "Мандрівник";
   state.started = true;
+
+  state.stats = { ...classStats[state.klass] };
+  state.statPoints = 0;
+  state.skillPoints = 0;
+  state.skills = {};
+
+  unlockSkills();
+
+  state.hp = maxHp();
+  state.energy = maxEnergy();
 
   $("create").classList.add("hidden");
   $("game").classList.remove("hidden");
