@@ -1,3 +1,4 @@
+
 const $ = id => document.getElementById(id);
 
 const classNames = {
@@ -23,106 +24,26 @@ const statNames = {
 };
 
 const classStats = {
-  warrior: {
-    strength: 5,
-    agility: 3,
-    intelligence: 2,
-    vitality: 5
-  },
-  mage: {
-    strength: 2,
-    agility: 3,
-    intelligence: 6,
-    vitality: 4
-  },
-  assassin: {
-    strength: 3,
-    agility: 6,
-    intelligence: 3,
-    vitality: 3
-  }
+  warrior: { strength: 5, agility: 3, intelligence: 2, vitality: 5 },
+  mage: { strength: 2, agility: 3, intelligence: 6, vitality: 4 },
+  assassin: { strength: 3, agility: 6, intelligence: 3, vitality: 3 }
 };
 
 const classSkills = {
   warrior: [
-    {
-      id: "power_strike",
-      name: "Нищівний удар",
-      description: "Потужний фізичний удар.",
-      level: 1,
-      cost: 15,
-      multiplier: 1.8
-    },
-    {
-      id: "shield_bash",
-      name: "Удар щитом",
-      description: "Сильна атака з підвищеною силою.",
-      level: 3,
-      cost: 22,
-      multiplier: 2.2
-    },
-    {
-      id: "berserker",
-      name: "Лють берсерка",
-      description: "Надзвичайно потужний удар.",
-      level: 5,
-      cost: 30,
-      multiplier: 3
-    }
+    { id: "power_strike", name: "Нищівний удар", description: "Потужний фізичний удар.", level: 1, cost: 15, multiplier: 1.8 },
+    { id: "shield_bash", name: "Удар щитом", description: "Сильна атака з підвищеною силою.", level: 3, cost: 22, multiplier: 2.2 },
+    { id: "berserker", name: "Лють берсерка", description: "Надзвичайно потужний удар.", level: 5, cost: 30, multiplier: 3 }
   ],
-
   mage: [
-    {
-      id: "fireball",
-      name: "Вогняна куля",
-      description: "Магічна атака вогнем.",
-      level: 1,
-      cost: 15,
-      multiplier: 2
-    },
-    {
-      id: "ice_spear",
-      name: "Крижаний спис",
-      description: "Потужна магічна атака.",
-      level: 3,
-      cost: 22,
-      multiplier: 2.5
-    },
-    {
-      id: "arcane_explosion",
-      name: "Арканний вибух",
-      description: "Величезна магічна шкода.",
-      level: 5,
-      cost: 30,
-      multiplier: 3.2
-    }
+    { id: "fireball", name: "Вогняна куля", description: "Магічна атака вогнем.", level: 1, cost: 15, multiplier: 2 },
+    { id: "ice_spear", name: "Крижаний спис", description: "Потужна магічна атака.", level: 3, cost: 22, multiplier: 2.5 },
+    { id: "arcane_explosion", name: "Арканний вибух", description: "Величезна магічна шкода.", level: 5, cost: 30, multiplier: 3.2 }
   ],
-
   assassin: [
-    {
-      id: "backstab",
-      name: "Удар у спину",
-      description: "Швидка атака з шансом критичного удару.",
-      level: 1,
-      cost: 15,
-      multiplier: 2
-    },
-    {
-      id: "shadow_cut",
-      name: "Тіньовий розріз",
-      description: "Смертельний удар із тіні.",
-      level: 3,
-      cost: 22,
-      multiplier: 2.5
-    },
-    {
-      id: "death_mark",
-      name: "Мітка смерті",
-      description: "Надзвичайно сильна атака.",
-      level: 5,
-      cost: 30,
-      multiplier: 3.2
-    }
+    { id: "backstab", name: "Удар у спину", description: "Швидка атака з шансом критичного удару.", level: 1, cost: 15, multiplier: 2 },
+    { id: "shadow_cut", name: "Тіньовий розріз", description: "Смертельний удар із тіні.", level: 3, cost: 22, multiplier: 2.5 },
+    { id: "death_mark", name: "Мітка смерті", description: "Надзвичайно сильна атака.", level: 5, cost: 30, multiplier: 3.2 }
   ]
 };
 
@@ -182,13 +103,50 @@ const itemTemplates = [
   { name: "Меч темряви", type: "weapon", attack: 13, rarity: "epic" },
   { name: "Клинок смерті", type: "weapon", attack: 20, rarity: "legendary" },
   { name: "Клинок руйнівника", type: "weapon", attack: 30, rarity: "mythic" },
-
   { name: "Стара шкіряна броня", type: "armor", defense: 2, rarity: "common" },
   { name: "Броня мисливця", type: "armor", defense: 4, rarity: "uncommon" },
   { name: "Сталева броня", type: "armor", defense: 7, rarity: "rare" },
   { name: "Обладунок темряви", type: "armor", defense: 12, rarity: "epic" },
   { name: "Лати володаря", type: "armor", defense: 18, rarity: "legendary" },
   { name: "Броня руйнівника", type: "armor", defense: 27, rarity: "mythic" }
+];
+
+/* СЮЖЕТНІ КВЕСТИ */
+
+const questDefinitions = [
+  {
+    npc: "Старійшина Арден",
+    title: "Сліди темряви",
+    description: "Темний ліс заполонили лісові упирі. Знищ трьох, щоб захистити місто.",
+    target: "Лісовий упир",
+    required: 3,
+    rewardXp: 60,
+    rewardGold: 35,
+    rewardPotions: 1,
+    dialogue: "Мандрівнику, місту загрожує небезпека. Допоможи нам очистити ліс."
+  },
+  {
+    npc: "Мисливець Варг",
+    title: "Полювання на вовків",
+    description: "Темні вовки стали надто сміливими. Переможи двох.",
+    target: "Темний вовк",
+    required: 2,
+    rewardXp: 80,
+    rewardGold: 50,
+    rewardPotions: 1,
+    dialogue: "Я давно полюю на цих створінь. Покажи, на що здатен!"
+  },
+  {
+    npc: "Коваль Борен",
+    title: "Король проклятого лісу",
+    description: "У глибині лісу живе Король лісу. Переможи його та принеси місту спокій.",
+    target: "Король лісу",
+    required: 1,
+    rewardXp: 150,
+    rewardGold: 100,
+    rewardPotions: 2,
+    dialogue: "Лише перемога над Королем лісу доведе, що ти справжній герой."
+  }
 ];
 
 const defaultState = {
@@ -207,24 +165,21 @@ const defaultState = {
   weapon: null,
   armor: null,
   started: false,
-
-  stats: {
-    strength: 5,
-    agility: 3,
-    intelligence: 2,
-    vitality: 5
-  },
-
+  stats: { strength: 5, agility: 3, intelligence: 2, vitality: 5 },
   statPoints: 0,
   skillPoints: 0,
-  skills: {}
+  skills: {},
+  quests: {
+    stage: 0,
+    accepted: false,
+    progress: 0
+  }
 };
 
 let state = { ...defaultState };
 
 function maxHp() {
-  return 100 + state.stats.vitality * 10 +
-    (state.level - 1) * 5;
+  return 100 + state.stats.vitality * 10 + (state.level - 1) * 5;
 }
 
 function maxEnergy() {
@@ -232,22 +187,16 @@ function maxEnergy() {
 }
 
 function normalizeProgression() {
-  if (!classStats[state.klass]) {
-    state.klass = "warrior";
-  }
+  if (!classStats[state.klass]) state.klass = "warrior";
 
   if (!state.stats || typeof state.stats !== "object") {
     state.stats = { ...classStats[state.klass] };
   } else {
-    state.stats = {
-      ...classStats[state.klass],
-      ...state.stats
-    };
+    state.stats = { ...classStats[state.klass], ...state.stats };
   }
 
   Object.keys(statNames).forEach(key => {
     const value = Number(state.stats[key]);
-
     state.stats[key] = Number.isFinite(value)
       ? Math.max(0, Math.floor(value))
       : classStats[state.klass][key];
@@ -261,19 +210,36 @@ function normalizeProgression() {
   }
 
   Object.keys(state.skills).forEach(id => {
-    state.skills[id] = Math.max(
-      0,
-      Math.min(5, Math.floor(Number(state.skills[id]) || 0))
-    );
+    state.skills[id] = Math.max(0, Math.min(5, Math.floor(Number(state.skills[id]) || 0)));
   });
 
   unlockSkills();
 
   state.hp = Math.max(0, Math.min(maxHp(), Number(state.hp) || 0));
-  state.energy = Math.max(
+  state.energy = Math.max(0, Math.min(maxEnergy(), Number(state.energy) || 0));
+}
+
+function normalizeQuests() {
+  if (!state.quests || typeof state.quests !== "object") {
+    state.quests = { stage: 0, accepted: false, progress: 0 };
+  }
+
+  state.quests.stage = Math.max(
     0,
-    Math.min(maxEnergy(), Number(state.energy) || 0)
+    Math.min(questDefinitions.length, Math.floor(Number(state.quests.stage) || 0))
   );
+
+  state.quests.accepted = Boolean(state.quests.accepted);
+
+  state.quests.progress = Math.max(
+    0,
+    Math.floor(Number(state.quests.progress) || 0)
+  );
+
+  if (state.quests.stage >= questDefinitions.length) {
+    state.quests.accepted = false;
+    state.quests.progress = 0;
+  }
 }
 
 function unlockSkills() {
@@ -295,9 +261,7 @@ function loadGame() {
     const data = JSON.parse(saved);
     state = { ...defaultState, ...data };
 
-    if (!Array.isArray(state.inventory)) {
-      state.inventory = [];
-    }
+    if (!Array.isArray(state.inventory)) state.inventory = [];
 
     if (
       !Number.isInteger(state.regionIndex) ||
@@ -324,16 +288,19 @@ function loadGame() {
     if (state.enemyHp < 0) state.enemyHp = 0;
 
     normalizeProgression();
+    normalizeQuests();
   } catch (error) {
     state = {
       ...defaultState,
       stats: { ...defaultState.stats },
-      skills: {}
+      skills: {},
+      quests: { ...defaultState.quests }
     };
   }
 }
 
 function save() {
+  normalizeQuests();
   localStorage.setItem("shliakh-save", JSON.stringify(state));
 }
 
@@ -361,10 +328,8 @@ function classAttack() {
 }
 
 function totalAttack() {
-  let attack = classAttack() +
-    state.level * 2 +
-    equippedAttack() +
-    state.stats.strength * 1.5;
+  let attack = classAttack() + state.level * 2 +
+    equippedAttack() + state.stats.strength * 1.5;
 
   if (state.klass === "assassin") {
     attack += state.stats.agility * 0.5;
@@ -375,57 +340,42 @@ function totalAttack() {
 
 function totalMagicAttack() {
   return Math.floor(
-    classAttack() +
-    state.level * 2 +
-    equippedAttack() +
-    state.stats.intelligence * 2
+    classAttack() + state.level * 2 +
+    equippedAttack() + state.stats.intelligence * 2
   );
 }
 
 function totalDefense() {
-  return equippedDefense() +
-    Math.floor(state.stats.vitality * 0.5);
+  return equippedDefense() + Math.floor(state.stats.vitality * 0.5);
 }
 
 function criticalChance() {
-  return Math.min(
-    50,
-    5 + state.stats.agility
-  );
+  return Math.min(50, 5 + state.stats.agility);
 }
 
 function dodgeChance() {
-  return Math.min(
-    35,
-    2 + state.stats.agility * 0.7
-  );
+  return Math.min(35, 2 + state.stats.agility * 0.7);
 }
 
 function msg(text) {
   $("message").textContent = text;
 }
 
-/* НОВА ПАНЕЛЬ ПЕРСОНАЖА */
+/* ПАНЕЛЬ РОЗВИТКУ ПЕРСОНАЖА */
 
 function createDevelopmentPanel() {
   if ($("characterDevelopment")) return;
 
   const panel = document.createElement("section");
-
   panel.id = "characterDevelopment";
+
   panel.innerHTML = `
     <div class="development-card">
       <h2>⚔️ Розвиток персонажа</h2>
 
       <div class="development-summary">
-        <div>
-          <span>Очки характеристик</span>
-          <strong id="statPoints">0</strong>
-        </div>
-        <div>
-          <span>Очки навичок</span>
-          <strong id="skillPoints">0</strong>
-        </div>
+        <div><span>Очки характеристик</span><strong id="statPoints">0</strong></div>
+        <div><span>Очки навичок</span><strong id="skillPoints">0</strong></div>
       </div>
 
       <h3>Характеристики</h3>
@@ -442,138 +392,49 @@ function createDevelopmentPanel() {
   $("heroTitle").insertAdjacentElement("afterend", panel);
 
   const style = document.createElement("style");
-
   style.textContent = `
-    #characterDevelopment {
-      margin: 18px 0;
-    }
-
+    #characterDevelopment { margin:18px 0; }
     .development-card {
-      background: rgba(20, 18, 30, 0.95);
-      border: 1px solid #55436e;
-      border-radius: 14px;
-      padding: 15px;
-      color: #eee;
+      background:rgba(20,18,30,.95);
+      border:1px solid #55436e;
+      border-radius:14px;
+      padding:15px;
+      color:#eee;
     }
-
-    .development-card h2 {
-      margin: 0 0 14px;
-      font-size: 20px;
-    }
-
-    .development-card h3 {
-      margin: 18px 0 10px;
-      color: #d7b5ff;
-      font-size: 16px;
-    }
-
-    .development-summary {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    .development-card h2 { margin:0 0 14px; font-size:20px; }
+    .development-card h3 { margin:18px 0 10px; color:#d7b5ff; font-size:16px; }
+    .development-summary { display:flex; gap:10px; flex-wrap:wrap; }
     .development-summary div {
-      flex: 1;
-      min-width: 120px;
-      background: #30263e;
-      padding: 10px;
-      border-radius: 9px;
+      flex:1; min-width:120px; background:#30263e;
+      padding:10px; border-radius:9px;
     }
-
-    .development-summary span {
-      display: block;
-      font-size: 12px;
-      color: #c1b6ce;
-    }
-
-    .development-summary strong {
-      display: block;
-      font-size: 21px;
-      margin-top: 5px;
-    }
-
+    .development-summary span { display:block; font-size:12px; color:#c1b6ce; }
+    .development-summary strong { display:block; font-size:21px; margin-top:5px; }
     .stat-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #292431;
-      padding: 9px;
-      margin: 6px 0;
-      border-radius: 8px;
+      display:flex; justify-content:space-between; align-items:center;
+      gap:8px; background:#292431; padding:9px; margin:6px 0; border-radius:8px;
     }
-
-    .stat-row strong {
-      color: #f1d29a;
+    .stat-row strong { color:#f1d29a; }
+    .stat-actions { display:flex; align-items:center; gap:7px; }
+    .stat-actions button,.skill-card button {
+      background:#65438d; color:white; border:0;
+      border-radius:7px; padding:8px 12px; font-weight:bold;
     }
-
-    .stat-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .stat-actions button,
-    .skill-card button {
-      background: #65438d;
-      color: white;
-      border: 0;
-      border-radius: 7px;
-      padding: 8px 12px;
-      font-weight: bold;
-    }
-
-    .stat-actions button:disabled,
-    .skill-card button:disabled {
-      opacity: 0.4;
-    }
-
+    .stat-actions button:disabled,.skill-card button:disabled { opacity:.4; }
     .combat-detail {
-      padding: 7px 9px;
-      background: #292431;
-      border-radius: 7px;
-      margin: 5px 0;
-      color: #e4d9ed;
+      padding:7px 9px; background:#292431;
+      border-radius:7px; margin:5px 0; color:#e4d9ed;
     }
-
     .skill-card {
-      background: #292431;
-      border: 1px solid #51405f;
-      border-radius: 9px;
-      padding: 11px;
-      margin: 8px 0;
+      background:#292431; border:1px solid #51405f;
+      border-radius:9px; padding:11px; margin:8px 0;
     }
-
-    .skill-card.locked {
-      opacity: 0.55;
-    }
-
-    .skill-card strong {
-      color: #e6c6ff;
-    }
-
-    .skill-card p {
-      font-size: 13px;
-      margin: 7px 0;
-      color: #c8c0d0;
-    }
-
-    .skill-card small {
-      display: block;
-      margin: 5px 0 9px;
-      color: #e4bd7d;
-    }
-
-    .skill-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .skill-actions button {
-      flex: 1;
-    }
+    .skill-card.locked { opacity:.55; }
+    .skill-card strong { color:#e6c6ff; }
+    .skill-card p { font-size:13px; margin:7px 0; color:#c8c0d0; }
+    .skill-card small { display:block; margin:5px 0 9px; color:#e4bd7d; }
+    .skill-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .skill-actions button { flex:1; }
   `;
 
   document.head.appendChild(style);
@@ -583,17 +444,9 @@ function createDevelopmentPanel() {
     const upgradeButton = event.target.closest("[data-upgrade]");
     const skillButton = event.target.closest("[data-skill]");
 
-    if (statButton) {
-      increaseStat(statButton.dataset.stat);
-    }
-
-    if (upgradeButton) {
-      upgradeSkill(upgradeButton.dataset.upgrade);
-    }
-
-    if (skillButton) {
-      useClassSkill(skillButton.dataset.skill);
-    }
+    if (statButton) increaseStat(statButton.dataset.stat);
+    if (upgradeButton) upgradeSkill(upgradeButton.dataset.upgrade);
+    if (skillButton) useClassSkill(skillButton.dataset.skill);
   });
 }
 
@@ -605,15 +458,9 @@ function renderDevelopmentPanel() {
 
   $("statsList").innerHTML = Object.keys(statNames).map(key => `
     <div class="stat-row">
-      <div>
-        ${statNames[key]}
-        <strong>${state.stats[key]}</strong>
-      </div>
+      <div>${statNames[key]} <strong>${state.stats[key]}</strong></div>
       <div class="stat-actions">
-        <button
-          data-stat="${key}"
-          ${state.statPoints <= 0 ? "disabled" : ""}
-        >+1</button>
+        <button data-stat="${key}" ${state.statPoints <= 0 ? "disabled" : ""}>+1</button>
       </div>
     </div>
   `).join("");
@@ -627,52 +474,30 @@ function renderDevelopmentPanel() {
     <div class="combat-detail">💨 Шанс ухилення: ${dodgeChance().toFixed(1)}%</div>
   `;
 
-  const skills = classSkills[state.klass];
-
-  $("skillsList").innerHTML = skills.map(skill => {
+  $("skillsList").innerHTML = classSkills[state.klass].map(skill => {
     const unlocked = state.level >= skill.level;
     const rank = state.skills[skill.id] || 0;
     const canUpgrade = unlocked && rank < 5 && state.skillPoints > 0;
-    const canUse = unlocked &&
-      state.hp > 0 &&
-      state.enemyHp > 0 &&
-      currentEnemy() &&
+    const canUse = unlocked && state.hp > 0 &&
+      state.enemyHp > 0 && currentEnemy() &&
       state.energy >= skill.cost;
 
     return `
       <div class="skill-card ${unlocked ? "" : "locked"}">
         <strong>${skill.name}</strong>
-
         <p>${skill.description}</p>
-
         <small>
-          ${unlocked
-            ? "Ранг: " + rank + "/5"
-            : "Відкриється на " + skill.level + " рівні"}
+          ${unlocked ? "Ранг: " + rank + "/5" : "Відкриється на " + skill.level + " рівні"}
           · Енергія: ${skill.cost}
         </small>
-
         <div class="skill-actions">
-          <button
-            data-skill="${skill.id}"
-            ${canUse ? "" : "disabled"}
-          >
-            Використати
-          </button>
-
-          <button
-            data-upgrade="${skill.id}"
-            ${canUpgrade ? "" : "disabled"}
-          >
-            Покращити
-          </button>
+          <button data-skill="${skill.id}" ${canUse ? "" : "disabled"}>Використати</button>
+          <button data-upgrade="${skill.id}" ${canUpgrade ? "" : "disabled"}>Покращити</button>
         </div>
       </div>
     `;
   }).join("");
 }
-
-/* РОЗВИТОК ХАРАКТЕРИСТИК */
 
 function increaseStat(stat) {
   if (!Object.prototype.hasOwnProperty.call(statNames, stat)) return;
@@ -690,10 +515,7 @@ function increaseStat(stat) {
   const newMaxHp = maxHp();
 
   if (stat === "vitality") {
-    state.hp = Math.min(
-      newMaxHp,
-      state.hp + (newMaxHp - oldMaxHp)
-    );
+    state.hp = Math.min(newMaxHp, state.hp + (newMaxHp - oldMaxHp));
   }
 
   msg("Характеристику «" + statNames[stat] + "» покращено!");
@@ -720,9 +542,7 @@ function upgradeSkill(id) {
   state.skills[id] = rank + 1;
   state.skillPoints--;
 
-  msg("Навичку «" + skill.name + "» покращено до рангу " +
-    state.skills[id] + "!");
-
+  msg("Навичку «" + skill.name + "» покращено до рангу " + state.skills[id] + "!");
   render();
 }
 
@@ -748,15 +568,10 @@ function useClassSkill(id) {
     : totalAttack();
 
   const multiplier = skill.multiplier + (rank - 1) * 0.25;
-
   let damage = Math.floor(baseAttack * multiplier);
-
   let extraMessage = "";
 
-  if (
-    state.klass === "assassin" &&
-    Math.random() < 0.35
-  ) {
+  if (state.klass === "assassin" && Math.random() < 0.35) {
     damage = Math.floor(damage * 1.5);
     extraMessage = " Критичний удар!";
   }
@@ -772,11 +587,7 @@ function useClassSkill(id) {
     return;
   }
 
-  msg(
-    "Навичка «" + skill.name + "» завдала " +
-    damage + " шкоди!" + extraMessage
-  );
-
+  msg("Навичка «" + skill.name + "» завдала " + damage + " шкоди!" + extraMessage);
   render();
   enemyHit();
 }
@@ -784,13 +595,8 @@ function useClassSkill(id) {
 /* ІНВЕНТАР */
 
 function renderInventory() {
-  $("weaponName").textContent = state.weapon
-    ? state.weapon.name
-    : "Немає";
-
-  $("armorName").textContent = state.armor
-    ? state.armor.name
-    : "Немає";
+  $("weaponName").textContent = state.weapon ? state.weapon.name : "Немає";
+  $("armorName").textContent = state.armor ? state.armor.name : "Немає";
 
   if (state.inventory.length === 0) {
     $("inventory").innerHTML =
@@ -800,7 +606,6 @@ function renderInventory() {
 
   $("inventory").innerHTML = state.inventory.map(item => {
     const isWeapon = item.type === "weapon";
-
     const bonus = isWeapon
       ? `⚔️ +${item.attack} до атаки`
       : `🛡️ +${item.defense} до захисту`;
@@ -809,33 +614,22 @@ function renderInventory() {
       <div class="item rarity-${item.rarity}">
         <div class="item-top">
           <span class="item-name">${item.name}</span>
-          <span class="rarity-text-${item.rarity}">
-            ${rarityNames[item.rarity]}
-          </span>
+          <span class="rarity-text-${item.rarity}">${rarityNames[item.rarity]}</span>
         </div>
-        <div class="item-type">
-          ${isWeapon ? "⚔️ Зброя" : "🛡️ Броня"}
-        </div>
+        <div class="item-type">${isWeapon ? "⚔️ Зброя" : "🛡️ Броня"}</div>
         <div class="item-bonus">${bonus}</div>
-        <button class="secondary" data-equip="${item.id}">
-          Одягнути
-        </button>
+        <button class="secondary" data-equip="${item.id}">Одягнути</button>
       </div>
     `;
   }).join("");
 
   document.querySelectorAll("[data-equip]").forEach(button => {
-    button.addEventListener("click", () => {
-      equipItem(button.dataset.equip);
-    });
+    button.addEventListener("click", () => equipItem(button.dataset.equip));
   });
 }
 
 function equipItem(id) {
-  const index = state.inventory.findIndex(
-    item => String(item.id) === String(id)
-  );
-
+  const index = state.inventory.findIndex(item => String(item.id) === String(id));
   if (index === -1) return;
 
   const item = state.inventory.splice(index, 1)[0];
@@ -856,7 +650,6 @@ function equipItem(id) {
 
 function randomItem() {
   const chance = Math.random();
-
   let rarity;
 
   if (chance < 0.38) rarity = "common";
@@ -866,18 +659,275 @@ function randomItem() {
   else if (chance < 0.99) rarity = "legendary";
   else rarity = "mythic";
 
-  const options = itemTemplates.filter(
-    item => item.rarity === rarity
-  );
-
-  const template = options[
-    Math.floor(Math.random() * options.length)
-  ];
+  const options = itemTemplates.filter(item => item.rarity === rarity);
+  const template = options[Math.floor(Math.random() * options.length)];
 
   return {
     ...template,
     id: Date.now() + Math.floor(Math.random() * 100000)
   };
+}
+
+/* КВЕСТИ ТА NPC */
+
+function createQuestPanel() {
+  if ($("questPanel")) return;
+
+  const panel = document.createElement("section");
+  panel.id = "questPanel";
+
+  panel.innerHTML = `
+    <div class="quest-main">
+      <h2>📜 Квести та завдання</h2>
+      <p class="quest-intro">
+        Досліджуй світ, допомагай мешканцям
+        і відкривай історію Шляху Руйнівника.
+      </p>
+      <div id="questProgress"></div>
+      <h3>👥 Мешканці Темного міста</h3>
+      <div id="npcList"></div>
+    </div>
+  `;
+
+  $("characterDevelopment").insertAdjacentElement("afterend", panel);
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #questPanel { margin:18px 0; color:#eee; }
+    .quest-main {
+      background:rgba(20,18,30,.96);
+      border:1px solid #665080;
+      border-radius:14px;
+      padding:15px;
+    }
+    .quest-main h2 { margin:0 0 10px; color:#e5c7ff; font-size:20px; }
+    .quest-main h3 { color:#d7b5ff; margin-top:20px; }
+    .quest-intro { color:#c6bdce; font-size:13px; }
+    .quest-card {
+      background:#292431;
+      border:1px solid #51405f;
+      border-radius:10px;
+      padding:12px;
+      margin:10px 0;
+    }
+    .quest-card h4 { color:#f0d39e; margin:0 0 8px; }
+    .quest-card p { color:#d0c8d8; font-size:13px; }
+    .quest-card small { color:#d9b8ff; display:block; margin:8px 0; }
+    .quest-card button {
+      background:#65438d;
+      color:white;
+      border:0;
+      border-radius:7px;
+      padding:10px 14px;
+      font-weight:bold;
+      width:100%;
+      margin-top:8px;
+    }
+    .quest-card button:disabled { opacity:.4; }
+    .quest-card.completed { opacity:.6; border-color:#547b55; }
+    .quest-card.locked { opacity:.45; }
+    .quest-status { color:#e7c68c; font-size:12px; }
+    .quest-bar {
+      height:8px;
+      background:#17141e;
+      border-radius:8px;
+      overflow:hidden;
+      margin:8px 0;
+    }
+    .quest-bar div { height:100%; background:#a56cdb; }
+    .quest-rewards { color:#a9d69a; font-size:12px; }
+  `;
+
+  document.head.appendChild(style);
+
+  panel.addEventListener("click", event => {
+    const button = event.target.closest("[data-quest-action]");
+    if (!button || button.disabled) return;
+
+    if (button.dataset.questAction === "accept") acceptQuest();
+    if (button.dataset.questAction === "turnin") turnInQuest();
+  });
+}
+
+function renderQuestPanel() {
+  createQuestPanel();
+  normalizeQuests();
+
+  const questState = state.quests;
+  const stage = questState.stage;
+
+  if (stage >= questDefinitions.length) {
+    $("questProgress").innerHTML = `
+      <div class="quest-card completed">
+        <h4>🏆 Сюжетний ланцюжок завершено!</h4>
+        Ти допоміг мешканцям Темного міста
+        та переміг Короля лісу.
+        <p>Попереду ще багато пригод...</p>
+      </div>
+    `;
+  } else {
+    const quest = questDefinitions[stage];
+    const percent = Math.min(100, questState.progress / quest.required * 100);
+
+    $("questProgress").innerHTML = `
+      <div class="quest-card">
+        <h4>Поточний сюжетний етап</h4>
+        <strong>${quest.title}</strong>
+        <p>${quest.description}</p>
+        ${
+          questState.accepted
+            ? `
+              <div class="quest-status">
+                Прогрес: ${questState.progress}/${quest.required}
+              </div>
+              <div class="quest-bar">
+                <div style="width:${percent}%"></div>
+              </div>
+            `
+            : `<div class="quest-status">Поговори з NPC, щоб отримати завдання.</div>`
+        }
+      </div>
+    `;
+  }
+
+  $("npcList").innerHTML = questDefinitions.map((quest, index) => {
+    const completed = index < stage;
+    const locked = index > stage;
+    const active = index === stage && stage < questDefinitions.length;
+
+    let status = "";
+    let button = "";
+
+    if (completed) {
+      status = "✅ Завдання виконано";
+    } else if (locked) {
+      status = "🔒 Ще не доступно";
+    } else if (active && !questState.accepted) {
+      status = "🟡 Нове завдання";
+      button = `
+        <button data-quest-action="accept"
+          ${state.regionIndex !== 0 ? "disabled" : ""}>
+          Поговорити та взяти завдання
+        </button>
+      `;
+    } else if (active && questState.accepted) {
+      if (questState.progress >= quest.required) {
+        status = "🟢 Завдання виконано — можна здати";
+        button = `
+          <button data-quest-action="turnin"
+            ${state.regionIndex !== 0 ? "disabled" : ""}>
+            Отримати нагороду
+          </button>
+        `;
+      } else {
+        status = "⚔️ Завдання в процесі";
+      }
+    }
+
+    return `
+      <div class="quest-card ${completed ? "completed" : ""} ${locked ? "locked" : ""}">
+        <h4>👤 ${quest.npc}</h4>
+        <strong>${quest.title}</strong>
+        <p>${quest.dialogue}</p>
+        <div class="quest-status">${status}</div>
+        ${
+          active && questState.accepted
+            ? `<small>Прогрес: ${questState.progress}/${quest.required}</small>`
+            : ""
+        }
+        <div class="quest-rewards">
+          Нагорода: ${quest.rewardXp} XP ·
+          ${quest.rewardGold} золота ·
+          ${quest.rewardPotions} зілля
+        </div>
+        ${button}
+      </div>
+    `;
+  }).join("");
+
+  if (state.regionIndex !== 0 && stage < questDefinitions.length) {
+    $("questProgress").insertAdjacentHTML(
+      "beforeend",
+      `<p class="quest-status">Повернися до Темного міста, щоб спілкуватися з NPC.</p>`
+    );
+  }
+}
+
+function acceptQuest() {
+  normalizeQuests();
+
+  if (state.regionIndex !== 0) {
+    msg("Щоб поговорити з NPC, повернися до Темного міста.");
+    return;
+  }
+
+  if (state.quests.stage >= questDefinitions.length || state.quests.accepted) return;
+
+  state.quests.accepted = true;
+  state.quests.progress = 0;
+
+  const quest = questDefinitions[state.quests.stage];
+  msg("Ти прийняв завдання «" + quest.title + "» від " + quest.npc + "!");
+  render();
+}
+
+function registerQuestKill(enemy) {
+  normalizeQuests();
+
+  if (!enemy || !state.quests.accepted) return;
+
+  const quest = questDefinitions[state.quests.stage];
+  if (!quest || enemy.name !== quest.target) return;
+  if (state.quests.progress >= quest.required) return;
+
+  state.quests.progress++;
+
+  msg(
+    "Прогрес квесту «" + quest.title + "»: " +
+    state.quests.progress + "/" + quest.required + "!"
+  );
+}
+
+function turnInQuest() {
+  normalizeQuests();
+
+  if (state.regionIndex !== 0) {
+    msg("Повернися до Темного міста, щоб здати завдання.");
+    return;
+  }
+
+  const quest = questDefinitions[state.quests.stage];
+
+  if (
+    !quest ||
+    !state.quests.accepted ||
+    state.quests.progress < quest.required
+  ) {
+    msg("Ти ще не виконав це завдання!");
+    return;
+  }
+
+  state.xp += quest.rewardXp;
+  state.gold += quest.rewardGold;
+  state.potions += quest.rewardPotions;
+
+  let message =
+    "Завдання «" + quest.title + "» завершено! " +
+    "Нагорода: +" + quest.rewardXp + " XP, +" +
+    quest.rewardGold + " золота, +" +
+    quest.rewardPotions + " зілля.";
+
+  while (state.xp >= 100) {
+    state.xp -= 100;
+    message += levelUp();
+  }
+
+  state.quests.stage++;
+  state.quests.accepted = false;
+  state.quests.progress = 0;
+
+  msg(message);
+  render();
 }
 
 /* БОЙОВА СИСТЕМА */
@@ -895,7 +945,6 @@ function enemyHit() {
   }
 
   const damage = Math.max(1, enemy.damage - totalDefense());
-
   state.hp = Math.max(0, state.hp - damage);
 
   if (state.hp === 0) {
@@ -909,7 +958,6 @@ function enemyHit() {
 
 function levelUp() {
   state.level++;
-
   state.statPoints += 3;
   state.skillPoints += 1;
 
@@ -924,8 +972,13 @@ function levelUp() {
 
 function win() {
   const enemy = currentEnemy();
+  if (!enemy) return;
 
   state.enemyHp = 0;
+
+  /* Зарахування перемоги для активного квесту */
+  registerQuestKill(enemy);
+
   state.xp += enemy.xp;
   state.gold += enemy.gold;
 
@@ -964,15 +1017,11 @@ function playerAttack(isSpecial) {
     return;
   }
 
-  let damage = state.klass === "mage"
-    ? totalMagicAttack()
-    : totalAttack();
+  let damage = state.klass === "mage" ? totalMagicAttack() : totalAttack();
 
   if (isSpecial) {
     state.energy -= 20;
-    damage = Math.floor(
-      damage * (state.klass === "mage" ? 2.5 : 2)
-    );
+    damage = Math.floor(damage * (state.klass === "mage" ? 2.5 : 2));
   }
 
   let criticalMessage = "";
@@ -999,11 +1048,7 @@ function playerAttack(isSpecial) {
 }
 
 function usePotion() {
-  if (
-    state.potions <= 0 ||
-    state.hp >= maxHp() ||
-    state.hp <= 0
-  ) {
+  if (state.potions <= 0 || state.hp >= maxHp() || state.hp <= 0) {
     msg("Зілля зараз не можна використати.");
     return;
   }
@@ -1014,9 +1059,7 @@ function usePotion() {
   msg("Зілля відновило 30 здоров'я!");
   render();
 
-  if (currentEnemy() && state.enemyHp > 0) {
-    enemyHit();
-  }
+  if (currentEnemy() && state.enemyHp > 0) enemyHit();
 }
 
 function rest() {
@@ -1054,7 +1097,6 @@ function renderRegions() {
 
 function enterRegion(index) {
   const region = regions[index];
-
   if (!region) return;
 
   if (state.level < region.level) {
@@ -1064,9 +1106,7 @@ function enterRegion(index) {
 
   state.regionIndex = index;
   state.enemyIndex = 0;
-  state.enemyHp = region.enemies.length
-    ? region.enemies[0].hp
-    : 0;
+  state.enemyHp = region.enemies.length ? region.enemies[0].hp : 0;
 
   msg(index === 0
     ? "Ти повернувся до Темного міста."
@@ -1078,17 +1118,9 @@ function enterRegion(index) {
 function nextEnemy() {
   const region = currentRegion();
 
-  if (
-    !region.enemies.length ||
-    state.enemyHp > 0 ||
-    state.hp <= 0
-  ) {
-    return;
-  }
+  if (!region.enemies.length || state.enemyHp > 0 || state.hp <= 0) return;
 
-  state.enemyIndex =
-    (state.enemyIndex + 1) % region.enemies.length;
-
+  state.enemyIndex = (state.enemyIndex + 1) % region.enemies.length;
   state.enemyHp = currentEnemy().hp;
 
   msg("На тебе чекає новий ворог: " + currentEnemy().name + "!");
@@ -1099,9 +1131,7 @@ function nextEnemy() {
 
 function render() {
   $("heroTitle").textContent = state.name;
-
-  $("heroClass").textContent =
-    classNames[state.klass] + " · Рівень " + state.level;
+  $("heroClass").textContent = classNames[state.klass] + " · Рівень " + state.level;
 
   $("level").textContent = state.level;
   $("hp").textContent = state.hp + " / " + maxHp();
@@ -1110,14 +1140,9 @@ function render() {
   $("gold").textContent = state.gold;
   $("potions").textContent = state.potions;
 
-  $("hpbar").style.width =
-    Math.min(100, state.hp / maxHp() * 100) + "%";
-
-  $("energybar").style.width =
-    state.energy / maxEnergy() * 100 + "%";
-
-  $("xpbar").style.width =
-    state.xp + "%";
+  $("hpbar").style.width = Math.min(100, state.hp / maxHp() * 100) + "%";
+  $("energybar").style.width = state.energy / maxEnergy() * 100 + "%";
+  $("xpbar").style.width = state.xp + "%";
 
   $("attackStat").textContent = totalAttack();
   $("defenseStat").textContent = totalDefense();
@@ -1130,16 +1155,11 @@ function render() {
 
   if (!enemy) {
     $("enemyName").textContent = "Темне місто";
-
     $("enemyDescription").textContent =
       "Тут ти можеш відпочити та підготуватися до битви.";
-
     $("enemyHealthArea").classList.add("hidden");
   } else {
-    $("enemyName").textContent = enemy.boss
-      ? "👑 " + enemy.name
-      : enemy.name;
-
+    $("enemyName").textContent = enemy.boss ? "👑 " + enemy.name : enemy.name;
     $("enemyDescription").textContent = enemy.boss
       ? "БОС РЕГІОНУ — небезпечний противник!"
       : "Небезпечний противник. Будь обережний!";
@@ -1150,38 +1170,23 @@ function render() {
       $("enemyHp").textContent = "0 / " + enemy.hp + " HP";
       $("enemybar").style.width = "0%";
     } else {
-      $("enemyHp").textContent =
-        state.enemyHp + " / " + enemy.hp + " HP";
-
-      $("enemybar").style.width =
-        (state.enemyHp / enemy.hp * 100) + "%";
+      $("enemyHp").textContent = state.enemyHp + " / " + enemy.hp + " HP";
+      $("enemybar").style.width = (state.enemyHp / enemy.hp * 100) + "%";
     }
 
-    $("enemyLevel").textContent =
-      enemy.boss ? "👑 Бос регіону" : "Монстр регіону";
+    $("enemyLevel").textContent = enemy.boss ? "👑 Бос регіону" : "Монстр регіону";
   }
 
-  $("attack").disabled =
-    !enemy || state.hp <= 0 || state.enemyHp <= 0;
-
-  $("special").disabled =
-    !enemy || state.hp <= 0 ||
-    state.enemyHp <= 0 || state.energy < 20;
-
-  $("potion").disabled =
-    state.hp <= 0 ||
-    state.potions <= 0 ||
-    state.hp >= maxHp();
-
-  $("nextEnemy").disabled =
-    !enemy || state.hp <= 0 || state.enemyHp > 0;
-
-  $("rest").disabled =
-    state.hp >= maxHp() && state.energy >= maxEnergy();
+  $("attack").disabled = !enemy || state.hp <= 0 || state.enemyHp <= 0;
+  $("special").disabled = !enemy || state.hp <= 0 || state.enemyHp <= 0 || state.energy < 20;
+  $("potion").disabled = state.hp <= 0 || state.potions <= 0 || state.hp >= maxHp();
+  $("nextEnemy").disabled = !enemy || state.hp <= 0 || state.enemyHp > 0;
+  $("rest").disabled = state.hp >= maxHp() && state.energy >= maxEnergy();
 
   renderInventory();
   renderRegions();
   renderDevelopmentPanel();
+  renderQuestPanel();
 
   save();
 }
@@ -1189,9 +1194,7 @@ function render() {
 /* ПОЧАТОК ГРИ */
 
 function resetGame() {
-  if (!confirm("Точно почати гру спочатку? Увесь прогрес буде втрачено.")) {
-    return;
-  }
+  if (!confirm("Точно почати гру спочатку? Увесь прогрес буде втрачено.")) return;
 
   localStorage.removeItem("shliakh-save");
   location.reload();
@@ -1223,6 +1226,12 @@ $("begin").addEventListener("click", () => {
   state.skillPoints = 0;
   state.skills = {};
 
+  state.quests = {
+    stage: 0,
+    accepted: false,
+    progress: 0
+  };
+
   unlockSkills();
 
   state.hp = maxHp();
@@ -1241,6 +1250,8 @@ $("potion").addEventListener("click", usePotion);
 $("nextEnemy").addEventListener("click", nextEnemy);
 $("rest").addEventListener("click", rest);
 $("reset").addEventListener("click", resetGame);
+
+/* ЗАПУСК */
 
 loadGame();
 
